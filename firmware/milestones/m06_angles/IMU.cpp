@@ -91,7 +91,9 @@ static uint8_t readRegister(uint8_t reg) {
   Wire.beginTransmission(MPU_ADDR);
   Wire.write(reg);
   Wire.endTransmission(false);
-  if (Wire.requestFrom((uint8_t)MPU_ADDR, (uint8_t)1) != 1) return 0xFF;
+  if (Wire.requestFrom((uint8_t)MPU_ADDR, (uint8_t)1) != 1) {
+    return 0xFF;
+  }
   return Wire.read();
 }
 
@@ -101,7 +103,9 @@ static bool readRawIMU() {
   Wire.write(ACCEL_XOUT_H);
   Wire.endTransmission(false);
 
-  if (Wire.requestFrom((uint8_t)MPU_ADDR, (uint8_t)14) != 14) return false;
+  if (Wire.requestFrom((uint8_t)MPU_ADDR, (uint8_t)14) != 14) {
+    return false;
+  }
 
   rawAx = readWord();
   rawAy = readWord();
@@ -123,8 +127,9 @@ bool imuBegin() {
   Wire.begin();
   Wire.setClock(400000);
 
-  if (readRegister(WHO_AM_I) != WHO_AM_I_EXPECTED) return false;
-
+  if (readRegister(WHO_AM_I) != WHO_AM_I_EXPECTED) {
+    return false;
+  }
   writeRegister(PWR_MGMT_1, PWR_MGMT_1_VALUE);      // wake up
   writeRegister(GYRO_CONFIG, GYRO_CONFIG_VALUE);    // range set by GYRO_FS
   writeRegister(ACCEL_CONFIG, ACCEL_CONFIG_VALUE);  // range set by ACCEL_FS
@@ -151,8 +156,9 @@ bool imuCalibrate() {
     delay(1);
   }
 
-  if (good < CAL_SAMPLES * 0.95f) return false;
-
+  if (good < CAL_SAMPLES * 0.95f) {
+    return false;
+  }
   gxOff = sumX / good;
   gyOff = sumY / good;
   gzOff = sumZ / good;
@@ -161,8 +167,10 @@ bool imuCalibrate() {
 
 // on failure the previous imu values are left unchanged
 bool imuRead() {
-  if (!readRawIMU()) return false;
-
+  if (!readRawIMU()) {
+    return false;
+  }
+  
   // Gyroscope: raw counts to degrees/second
   imu.gx = (rawGx - gxOff) / GYRO_LSB_PER_DPS;
   imu.gy = (rawGy - gyOff) / GYRO_LSB_PER_DPS;

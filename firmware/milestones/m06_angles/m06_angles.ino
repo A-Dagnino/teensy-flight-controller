@@ -49,8 +49,10 @@ void loop() {
   float dt = (now - lastLoop) * 1e-6f; // seconds
   lastLoop = now;
 
-  if (!imuRead()) return;
-
+  if (!imuRead()) {
+    return;
+  }
+  
   // angles from gravity direction
   rollAcc = atan2f(imu.ay, imu.az) * RAD_TO_DEG;
   pitchAcc = atan2f(imu.ax, sqrtf(imu.ay * imu.ay + imu.az * imu.az)) * RAD_TO_DEG;
