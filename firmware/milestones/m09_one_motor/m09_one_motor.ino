@@ -9,8 +9,11 @@ const float PULSE_MAX = 250.0f;
 
 const float THROTTLE_CAP = 0.20f;
 
+// lowest command that spins smoothly, tune on the bench
+const float IDLE_COMMAND = 0.06f;
+
 // true only while calibrating the ESC
-const bool CALIBRATE = true;
+const bool CALIBRATE = false;
 
 bool armed = false;
 bool lastSwitch = true;
@@ -50,8 +53,8 @@ void loop() {
     if (rc.signalOk) {
       lastSwitch = rc.armSwitch;
     }
-    if (armed) {
-      command = rc.throttle * THROTTLE_CAP;
+    if (armed && rc.throttle > 0.03f) {
+      command = IDLE_COMMAND + rc.throttle * (THROTTLE_CAP - IDLE_COMMAND);
     }
   }
 
